@@ -1,15 +1,39 @@
 # Codex agent configuration
 
-## Project family
+Global Codex instructions and seven native specialist agent profiles, so your main session can delegate bounded work and verify the result before calling a task complete.
 
-- [codex-agent-config](https://github.com/coredo-eu/codex-agent-config) — Codex instructions and native specialist profiles.
-- [claude-agent-config](https://github.com/coredo-eu/claude-agent-config) — standalone Claude Code instructions and specialist agents.
-- [codex-claude-orchestrator](https://github.com/coredo-eu/codex-claude-orchestrator) — Codex plugin that delegates local tasks to Claude Code and returns results for Codex verification.
+[![validate](https://github.com/coredo-eu/codex-agent-config/actions/workflows/validate.yml/badge.svg)](https://github.com/coredo-eu/codex-agent-config/actions/workflows/validate.yml)
 
-Together, these projects form the **COREDO agent tools family**: two
-configuration packages and one installable Codex plugin. Use each on its own
-or combine them. The orchestrator requires Claude Code, but does not require
-`claude-agent-config`; it supplies its own worker instructions and roles.
+## Quick start
+
+This copies the instructions, the recovery policy, and the profiles into your Codex configuration directory. For an existing setup, compare and merge first — see [Installation](#installation).
+
+```sh
+git clone https://github.com/coredo-eu/codex-agent-config.git && cd codex-agent-config
+codex_config_dir="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$codex_config_dir/agents" "$codex_config_dir/policy"
+install -m 0644 AGENTS.md "$codex_config_dir/AGENTS.md"
+install -m 0644 policy/repair-lifecycle.md "$codex_config_dir/policy/repair-lifecycle.md"
+install -m 0644 agents/*.toml "$codex_config_dir/agents/"
+```
+
+Then start a new Codex session. Merging settings from `config.example.toml` is separate and optional; see [Installation](#installation).
+
+## How it works
+
+[`AGENTS.md`](AGENTS.md) makes the main Codex session the owner of the task. It chooses a specialist profile from [`agents/`](agents) when delegation is worthwhile, gives the profile a compact task contract, and treats the returned handoff as evidence that still needs verification — never as completion.
+
+```mermaid
+flowchart LR
+    U["Your request"] --> M["Main Codex session<br/>owns the task"]
+    M -->|"task contract"| P["Specialist profile<br/>from agents/"]
+    P -->|"handoff: evidence"| M
+    M --> V{"Verified by<br/>the main session?"}
+    V -->|"yes"| D["Task complete"]
+    V -->|"no"| M
+```
+
+The profiles cover discovery (`source_explorer`, `codeindexer_explorer`), one bounded implementation (`mech_executor`), tests (`test_runner`), independent review (`reviewer`, `security_reviewer`), and local diagnostics (`scout`). See [Agent roles](#agent-roles) for models, effort, and sandbox settings.
 
 ## What it does
 
@@ -116,8 +140,23 @@ The validator checks TOML, the seven profiles, the matching README table, and
 the shared task contract. It does not test model access, plugin installation,
 MCP connectivity, or runtime permission enforcement.
 
+## Project family
+
+- [codex-agent-config](https://github.com/coredo-eu/codex-agent-config) — Codex instructions and native specialist profiles.
+- [claude-agent-config](https://github.com/coredo-eu/claude-agent-config) — standalone Claude Code instructions and specialist agents.
+- [codex-claude-orchestrator](https://github.com/coredo-eu/codex-claude-orchestrator) — Codex plugin that delegates local tasks to Claude Code and returns results for Codex verification.
+
+Together, these projects form the **COREDO agent tools family**: two
+configuration packages and one installable Codex plugin. Use each on its own
+or combine them. The orchestrator requires Claude Code, but does not require
+`claude-agent-config`; it supplies its own worker instructions and roles.
+
 ## Further reading
 
 - [codex-claude-orchestrator](https://github.com/coredo-eu/codex-claude-orchestrator): runs Claude workers under Codex and returns results for verification.
 - [claude-agent-config](https://github.com/coredo-eu/claude-agent-config): instructions and specialist agents for standalone Claude Code.
 - [Codex custom-agent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)
+
+## License
+
+Released under the [MIT License](LICENSE).
