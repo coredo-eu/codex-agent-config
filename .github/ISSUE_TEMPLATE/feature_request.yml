@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest a new or changed profile, instruction, example setting, or documentation improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private transcripts, personal data, or machine-specific paths.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that the current configuration does not support well?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should change in the profiles, instructions, or example configuration?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - AGENTS.md
+        - Agent profile (agents/)
+        - config.example.toml
+        - policy/
+        - scripts/validate.py
+        - Documentation
+        - Other
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in the profiles, instructions, example configuration, or documentation is wrong or does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private transcripts, personal data, or machine-specific paths.
+        For security problems, follow [SECURITY.md](https://github.com/coredo-eu/codex-agent-config/blob/main/SECURITY.md) instead of opening an issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you observe instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The files you installed or merged, and what you asked Codex to do.
+    validations:
+      required: true
+  - type: input
+    id: codex-version
+    attributes:
+      label: Codex version
+      description: Output of your Codex version command, if relevant.
+  - type: input
+    id: commit
+    attributes:
+      label: Repository commit
+      description: Commit hash of the checkout you installed from.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - AGENTS.md
+        - Agent profile (agents/)
+        - config.example.toml
+        - policy/
+        - scripts/validate.py
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Validator output or error text, redacted of private data.
+      render: text
